@@ -1,7 +1,7 @@
-require('dotenv').config();
+require('dotenv').config({ path: require('path').resolve(__dirname, '../.env') });
 const fs = require('fs');
 const path = require('path');
-const prisma = require('./src/config/prisma');
+const prisma = require('../src/config/prisma');
 const { execSync } = require('child_process');
 
 function normalizePhone(raw) {
@@ -37,7 +37,7 @@ function parseName(fullNameStr) {
 }
 
 async function importExcelMembers() {
-  const excelPath = path.join(__dirname, '../web/public/contact_list_1_70.xlsx');
+  const excelPath = path.join(__dirname, '../../web/public/contact_list_1_70.xlsx');
   console.log('Reading Excel file from:', excelPath);
 
   const pyScriptPath = path.join(__dirname, 'parse_excel.py');

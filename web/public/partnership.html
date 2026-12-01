@@ -8,8 +8,8 @@
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
   <script>
     // Synchronous Auth Guard
@@ -26,27 +26,18 @@
     })();
   </script>
 
+  <link rel="stylesheet" href="/css/theme.css" />
   <style>
     :root {
-      --ink: #0d1e16;
-      --paper: #f4f6f3;
-      --card-bg: #ffffff;
-      --accent: #c89b55;
-      --accent-soft: rgba(200, 155, 85, 0.15);
-      --line: #e2e8f0;
-      --muted: #64748b;
-      --emerald: #10b981;
-      --emerald-dark: #092619;
-      --gold: #b45309;
-      --gold-bg: #fffbeb;
-    }
+      --paper: var(--light);
+      --card-bg: var(--white);}
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     
     body {
       background: var(--paper);
       color: var(--ink);
-      font-family: Inter, system-ui, -apple-system, sans-serif;
+      font-family: "DM Sans", sans-serif;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -90,7 +81,7 @@
     }
 
     .brand-title {
-      font-family: Cinzel, serif;
+      font-family: Manrope, sans-serif;
       font-size: 15px;
       font-weight: 800;
       letter-spacing: 0.05em;
@@ -220,7 +211,7 @@
       text-transform: uppercase;
       letter-spacing: 0.1em;
       font-weight: 800;
-      color: var(--accent);
+      color: var(--accent-ink);
       margin-bottom: 2px;
     }
 
@@ -551,7 +542,7 @@
         line-height: 1.2 !important;
       }
       .brand-sub {
-        font-size: 9px !important;
+        font-size: 11px !important;
         letter-spacing: 0.04em !important;
       }
       .brand-fin img {
@@ -662,7 +653,7 @@
           <div style="font-weight: 800; font-size: 15px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" id="partnerProfileName">Partnership Officer</div>
           <div style="font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" id="partnerProfileEmail">partner@solutionsfaith.com</div>
           <div style="margin-top: 4px;">
-            <span style="font-size: 10px; font-weight: 800; background: #e0f2fe; color: #0369a1; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px;" id="partnerProfileRoleBadge">PARTNERSHIP</span>
+            <span style="font-size: 11px; font-weight: 800; background: #e0f2fe; color: #0369a1; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px;" id="partnerProfileRoleBadge">PARTNERSHIP</span>
           </div>
         </div>
       </div>
@@ -909,7 +900,7 @@
       <div style="margin-top: 36px; border-top: 1px solid var(--line); padding-top: 24px;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
           <h3 style="font-family: Manrope, sans-serif; font-size: 16px; font-weight: 800; color: var(--ink); margin: 0;">
-            <i class="fas fa-receipt" style="color: var(--accent); margin-right: 6px;"></i> Recent Partnership Payments Logged
+            <i class="fas fa-receipt" style="color: var(--accent-ink); margin-right: 6px;"></i> Recent Partnership Payments Logged
           </h3>
           <button type="button" class="btn-main" style="padding: 6px 12px; font-size: 12px; background: transparent; color: var(--muted); border: 1px solid var(--line);" onclick="loadRecentPartnershipPayments()">
             <i class="fas fa-rotate"></i> Refresh
@@ -960,7 +951,7 @@
           <input required type="tel" id="regPartnerPhone" class="form-ctrl" placeholder="e.g. +233 24 123 4567" />
         </div>
 
-        <div class="grid-3" style="display: grid; grid-template-columns: 2fr 1fr; gap: 10px;">
+        <div class="stack-mobile grid-3" style="display: grid; grid-template-columns: 2fr 1fr; gap: 10px;">
           <div class="form-group">
             <label for="regPartnerPledge" class="form-label">Monthly Pledge (GHS) *</label>
             <input required type="number" step="0.01" min="1" id="regPartnerPledge" class="form-ctrl form-ctrl-money" placeholder="e.g. 200.00" />
@@ -1234,7 +1225,10 @@
         if (partnerSearchDebounce) clearTimeout(partnerSearchDebounce);
         partnerSearchDebounce = setTimeout(async () => {
           try {
-            const res = await fetch(`${API_BASE}/attendance/search?q=${encodeURIComponent(q)}`);
+            const searchToken = sessionStorage.getItem('sfmi_fin_token') || localStorage.getItem('sfmi_fin_token') || sessionStorage.getItem('sfmi_token') || localStorage.getItem('sfmi_token');
+            const res = await fetch(`${API_BASE}/attendance/search?q=${encodeURIComponent(q)}`, {
+              headers: searchToken ? { 'Authorization': `Bearer ${searchToken}` } : {}
+            });
             if (res.ok) {
               const liveMembers = await res.json();
               if (Array.isArray(liveMembers) && liveMembers.length > 0) {

@@ -1,4 +1,5 @@
 const router = require('express').Router();
+const { isCronAuthorized } = require('../../utils/cronAuth');
 const prisma = require('../../config/prisma');
 const jwt = require('jsonwebtoken');
 const { requireAuth, requireRoles } = require('../../middleware/auth');
@@ -30,26 +31,7 @@ router.post('/', requireAuth, requireRoles('SUPER_ADMIN', 'ADMIN', 'PASTORAL'), 
 // Serverless Cron & Scheduled Job Processor
 router.all('/process', async (req, res, next) => {
   try {
-    const authHeader = req.headers.authorization || '';
-    const cronSecretHeader = req.headers['x-cron-secret'] || '';
-    const configuredSecret = process.env.CRON_SECRET || 'solutions_cron_secure_key_2026';
-
-    let authorized = false;
-
-    // Check CRON secret header
-    if (cronSecretHeader === configuredSecret || authHeader === `Bearer ${configuredSecret}`) {
-      authorized = true;
-    }
-
-    // Check Super Admin token
-    if (!authorized && authHeader.startsWith('Bearer ')) {
-      try {
-        const decoded = jwt.verify(authHeader.slice(7), process.env.JWT_ACCESS_SECRET || 'church_mgmt_secret_dev_fallback_only');
-        if (decoded.role === 'SUPER_ADMIN' || decoded.role === 'ADMIN') {
-          authorized = true;
-        }
-      } catch (e) {}
-    }
+    const authorized = isCronAuthorized(req);
 
     if (!authorized) {
       return res.status(401).json({ error: 'Unauthorized: Invalid CRON secret or admin authorization' });

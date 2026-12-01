@@ -34,9 +34,27 @@ function parseOptionalDate(val) {
   return isNaN(d.getTime()) ? null : d;
 }
 
+// In-memory cache to prevent repeated database egress round-trips
+let membersListCache = {
+  data: null,
+  timestamp: 0,
+  ttlMs: 30000 // 30 seconds TTL
+};
+
+function invalidateMembersCache() {
+  membersListCache.data = null;
+  membersListCache.timestamp = 0;
+}
+
 router.get('/', requireAuth, async (req, res, next) => {
   try {
     const q = String(req.query.q || '').trim();
+
+    // Serve from in-memory cache for unfilted requests within TTL
+    if (!q && membersListCache.data && (Date.now() - membersListCache.timestamp < membersListCache.ttlMs)) {
+      return res.json(membersListCache.data);
+    }
+
     const where = { active: true, deletedAt: null };
     if (q) {
       const norm = normalizePhone(q);
@@ -51,9 +69,29 @@ router.get('/', requireAuth, async (req, res, next) => {
       }
       where.OR = orList;
     }
+
     const rows = await prisma.member.findMany({
       where,
       take: 500,
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        email: true,
+        phone: true,
+        gender: true,
+        address: true,
+        category: true,
+        role: true,
+        guardian: true,
+        dateOfBirth: true,
+        anniversary: true,
+        photoUrl: true,
+        active: true,
+        householdId: true,
+        createdAt: true,
+        updatedAt: true
+      },
       orderBy: [
         { firstName: 'asc' },
         { lastName: 'asc' }
@@ -65,7 +103,8 @@ router.get('/', requireAuth, async (req, res, next) => {
       where: {
         action: 'VISITOR_REGISTRATION',
         entityId: { in: memberIds }
-      }
+      },
+      select: { entityId: true }
     });
     const guestIds = new Set(guestLogs.map(l => l.entityId));
 
@@ -93,16 +132,62 @@ router.get('/', requireAuth, async (req, res, next) => {
       };
     });
 
+    if (!q) {
+      membersListCache.data = result;
+      membersListCache.timestamp = Date.now();
+    }
+
     res.json(result);
   } catch (e) {
     next(e);
   }
 });
 
+async function uploadToSupabaseStorageIfBase64(photoData, memberIdHint = 'avatar') {
+  if (!photoData || typeof photoData !== 'string' || !photoData.startsWith('data:')) {
+    return photoData || null;
+  }
+
+  const supabaseUrl = process.env.SUPABASE_URL || 'https://voruwyxpzgxwcovghaoq.supabase.co';
+  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY;
+  const bucketName = process.env.SUPABASE_STORAGE_BUCKET || 'member-photos';
+
+  if (!supabaseKey) return photoData;
+
+  try {
+    const matches = photoData.match(/^data:([A-Za-z-+\/]+);base64,(.+)$/);
+    if (!matches || matches.length !== 3) return photoData;
+
+    const contentType = matches[1];
+    const buffer = Buffer.from(matches[2], 'base64');
+    const ext = contentType.split('/')[1] || 'jpg';
+    const cleanFileName = `member_${memberIdHint}_${Date.now()}.${ext}`;
+
+    const uploadRes = await fetch(`${supabaseUrl}/storage/v1/object/${bucketName}/${cleanFileName}`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${supabaseKey}`,
+        'Content-Type': contentType,
+        'x-upsert': 'true'
+      },
+      body: buffer
+    });
+
+    if (uploadRes.ok) {
+      return `${supabaseUrl}/storage/v1/object/public/${bucketName}/${cleanFileName}`;
+    }
+  } catch (err) {
+    console.warn('Supabase storage upload error:', err.message);
+  }
+
+  return photoData;
+}
+
 router.post('/', requireAuth, requirePermission('members', 'REGISTRATION'), async (req, res, next) => {
   try {
     const b = memberSchema.parse(req.body);
     const normPhone = normalizePhone(b.phone);
+    const processedPhoto = await uploadToSupabaseStorageIfBase64(b.photoUrl, 'new');
 
     const m = await prisma.member.create({
       data: {
@@ -118,7 +203,7 @@ router.post('/', requireAuth, requirePermission('members', 'REGISTRATION'), asyn
         dateOfBirth: parseOptionalDate(b.dateOfBirth),
         anniversary: parseOptionalDate(b.anniversary),
         householdId: b.householdId || null,
-        photoUrl: b.photoUrl ? b.photoUrl.trim() : null
+        photoUrl: processedPhoto ? processedPhoto.trim() : null
       }
     });
 
@@ -165,6 +250,7 @@ router.post('/', requireAuth, requirePermission('members', 'REGISTRATION'), asyn
       });
     } catch (rErr) {}
 
+    invalidateMembersCache();
     res.status(201).json(m);
   } catch (e) {
     next(e);
@@ -242,6 +328,9 @@ const updateMemberHandler = async (req, res, next) => {
     if (b.dateOfBirth !== undefined) data.dateOfBirth = parseOptionalDate(b.dateOfBirth);
     if (b.anniversary !== undefined) data.anniversary = parseOptionalDate(b.anniversary);
     if (b.householdId !== undefined) data.householdId = b.householdId || null;
+    if (b.photoUrl !== undefined) {
+      data.photoUrl = await uploadToSupabaseStorageIfBase64(b.photoUrl, req.params.id);
+    }
     // Fetch previous member record to detect visitor-to-member conversion
     let prev = null;
     try {
@@ -315,6 +404,7 @@ const updateMemberHandler = async (req, res, next) => {
       });
     } catch (rErr) {}
 
+    invalidateMembersCache();
     res.json(m);
   } catch (e) {
     next(e);
@@ -355,6 +445,7 @@ router.delete('/:id', requireAuth, requirePermission('members'), async (req, res
       });
     } catch (rErr) {}
 
+    invalidateMembersCache();
     res.json({ success: true, message: 'Member archived successfully (historical attendance preserved)' });
   } catch (e) {
     next(e);

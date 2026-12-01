@@ -920,11 +920,17 @@
         }
       } catch (bcErr) {}
 
-      // 3. Smart Background Polling (runs every 10 seconds across all tabs)
+      // 3. Smart Background Polling (fallback sync every 60s, only for visible tabs and active sections)
       if (window.livePollTimer) clearInterval(window.livePollTimer);
       window.livePollTimer = setInterval(() => {
-        // Always refresh live attendance counts
-        fetchLiveCounts();
+        // Stop polling completely if browser tab is hidden/minimized
+        if (document.hidden) return;
+
+        const secDash = document.getElementById('secDashboard');
+        const secAtt = document.getElementById('secAttendance');
+        if ((secDash && secDash.style.display !== 'none') || (secAtt && secAtt.style.display !== 'none')) {
+          fetchLiveCounts();
+        }
 
         // Refresh currently active tab's specific data
         const secMems = document.getElementById('secMembers');
@@ -935,14 +941,18 @@
         if (secVis && secVis.style.display !== 'none') {
           loadVisitorsData();
         }
-      }, 10000);
+      }, 60000);
 
-      // 4. Tab Visibility sync (auto-refresh when user switches back to this browser tab)
+      // 4. Tab Visibility sync (refresh active section only when user switches back to this browser tab)
       if (!window._sfmiVisibilityAttached) {
         window._sfmiVisibilityAttached = true;
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'visible') {
-            fetchLiveCounts();
+            const secDash = document.getElementById('secDashboard');
+            const secAtt = document.getElementById('secAttendance');
+            if ((secDash && secDash.style.display !== 'none') || (secAtt && secAtt.style.display !== 'none')) {
+              fetchLiveCounts();
+            }
             const secMems = document.getElementById('secMembers');
             if (secMems && secMems.style.display !== 'none') loadSavedMembers();
             const secVis = document.getElementById('secVisitors');
@@ -1825,7 +1835,7 @@
                   <h4 style="font-size: 15px; font-weight: 800; color: var(--ink); margin-top: 2px;">${escapeHtml(name)}</h4>
                 </div>
                 <div style="text-align: right;">
-                  <div style="font-size: 10px; text-transform: uppercase; color: var(--muted); font-weight: 700;">Grand Total</div>
+                  <div style="font-size: 11px; text-transform: uppercase; color: var(--muted); font-weight: 700;">Grand Total</div>
                   <div style="font-size: 16px; font-weight: 800; color: var(--emerald);">GHS ${total}</div>
                 </div>
               </div>
@@ -3830,7 +3840,7 @@
                 <span style="font-size: 11px; font-weight: 700; background: rgba(200,155,85,0.25); color: var(--accent); padding: 3px 8px; border-radius: 4px;">${dayText}</span>
               </div>
               <div style="margin-top: 8px; font-size: 11.5px; color: #a3b899; display: flex; align-items: center; gap: 6px;">
-                <i class="fa-solid fa-user-tag"></i> ${m.category || 'Member'} ${m.phone ? `· <i class="fa-solid fa-phone" style="font-size: 10px; margin-left: 2px;"></i> ${m.phone}` : ''}
+                <i class="fa-solid fa-user-tag"></i> ${m.category || 'Member'} ${m.phone ? `· <i class="fa-solid fa-phone" style="font-size: 11px; margin-left: 2px;"></i> ${m.phone}` : ''}
               </div>
             </div>`;
         }
@@ -4217,7 +4227,7 @@
         preview.innerHTML = `
           <div onclick="document.getElementById('${mode === 'new' ? 'newMemPhotoFile' : 'editMemPhotoFile'}').click()" style="width: 64px; height: 64px; border-radius: 50%; border: 2px dashed #94a3b8; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; color: var(--muted); background: white; transition: all 0.2s;" title="Click to upload photo">
             <i class="fas fa-camera" style="font-size: 18px; color: var(--accent);"></i>
-            <span style="font-size: 9px; font-weight: 700; margin-top: 2px;">Upload</span>
+            <span style="font-size: 11px; font-weight: 700; margin-top: 2px;">Upload</span>
           </div>
         `;
       }
@@ -5028,7 +5038,7 @@
           <div style="display:flex; flex-direction:column; min-width:180px;">
             <div style="display:flex; align-items:center; gap:6px;">
               <strong style="color:var(--emerald); font-size:13.5px;">${latestCount} Attended</strong>
-              <span style="font-size:10px; background:rgba(20,83,45,0.08); color:#14532d; padding:1px 5px; border-radius:4px; font-weight:700; border:1px solid rgba(20,83,45,0.2); white-space:nowrap;">${latestLabel}</span>
+              <span style="font-size: 11px; background:rgba(20,83,45,0.08); color:#14532d; padding:1px 5px; border-radius:4px; font-weight:700; border:1px solid rgba(20,83,45,0.2); white-space:nowrap;">${latestLabel}</span>
             </div>
             ${sessionsDropdown}
           </div>
@@ -5101,7 +5111,7 @@
                   <div class="mob-card-row" style="align-items:flex-start;">
                     <span>Attendance</span>
                     <div style="display:flex; flex-direction:column; gap:3px; align-items:flex-end;">
-                      <strong style="color:var(--emerald); font-size:13px;">${latestCount} Attended <span style="font-size:10px; background:rgba(20,83,45,0.08); color:#14532d; padding:1px 5px; border-radius:4px; font-weight:700; border:1px solid rgba(20,83,45,0.2);">${latestLabel}</span></strong>
+                      <strong style="color:var(--emerald); font-size:13px;">${latestCount} Attended <span style="font-size: 11px; background:rgba(20,83,45,0.08); color:#14532d; padding:1px 5px; border-radius:4px; font-weight:700; border:1px solid rgba(20,83,45,0.2);">${latestLabel}</span></strong>
                       ${mobSessionsDropdown}
                     </div>
                   </div>
@@ -5675,7 +5685,7 @@ closeCreateProgramModal();
                   </div>
                 </div>
                 <div style="display:flex; align-items:center; gap:6px;">
-                  ${isActive ? `<span style="font-size:10px; background:${typeColor}20; color:${typeColor}; font-weight:800; padding:2px 8px; border-radius:12px; border:1px solid ${typeColor}40;">ACTIVE</span>` : ''}
+                  ${isActive ? `<span style="font-size: 11px; background:${typeColor}20; color:${typeColor}; font-weight:800; padding:2px 8px; border-radius:12px; border:1px solid ${typeColor}40;">ACTIVE</span>` : ''}
                   ${!type.isStandard ? `<button type="button" onclick="event.stopPropagation(); deleteCustomCollectionType('${type.id}', '${safeName}')" title="Delete this collection type" style="background:none; border:none; color:#ef4444; font-size:12px; cursor:pointer; padding:4px;"><i class="fas fa-trash-alt"></i></button>` : ''}
                 </div>
               </div>
@@ -5920,14 +5930,14 @@ closeCreateProgramModal();
 
           if (mInfo.status === 'PAID') {
             const displayAmt = mInfo.paid >= 1000 ? (mInfo.paid/1000).toFixed(1)+'k' : (mInfo.paid % 1 === 0 ? mInfo.paid.toFixed(0) : mInfo.paid.toFixed(2));
-            badge = `<span style="background:#d1fae5; color:#065f46; font-weight:800; font-size:10.5px; padding:3px 5px; border-radius:4px; display:inline-block;" title="GHS ${mInfo.paid.toFixed(2)} Paid in Full">✓ ${displayAmt}</span>`;
+            badge = `<span style="background:#d1fae5; color:#065f46; font-weight:800; font-size: 11px; padding:3px 5px; border-radius:4px; display:inline-block;" title="GHS ${mInfo.paid.toFixed(2)} Paid in Full">✓ ${displayAmt}</span>`;
           } else if (mInfo.status === 'PARTIAL') {
             const displayAmt = mInfo.paid >= 1000 ? (mInfo.paid/1000).toFixed(1)+'k' : (mInfo.paid % 1 === 0 ? mInfo.paid.toFixed(0) : mInfo.paid.toFixed(2));
-            badge = `<span style="background:#fef3c7; color:#92400e; font-weight:800; font-size:10.5px; padding:3px 5px; border-radius:4px; display:inline-block;" title="Partial: GHS ${mInfo.paid.toFixed(2)} of GHS ${mInfo.pledge.toFixed(2)}">~ ${displayAmt}</span>`;
+            badge = `<span style="background:#fef3c7; color:#92400e; font-weight:800; font-size: 11px; padding:3px 5px; border-radius:4px; display:inline-block;" title="Partial: GHS ${mInfo.paid.toFixed(2)} of GHS ${mInfo.pledge.toFixed(2)}">~ ${displayAmt}</span>`;
           } else if (mInfo.status === 'MISSED') {
-            badge = `<span style="background:#fee2e2; color:#991b1b; font-weight:800; font-size:10.5px; padding:3px 5px; border-radius:4px; display:inline-block;" title="Missed Payment: GHS 0.00">✕ Miss</span>`;
+            badge = `<span style="background:#fee2e2; color:#991b1b; font-weight:800; font-size: 11px; padding:3px 5px; border-radius:4px; display:inline-block;" title="Missed Payment: GHS 0.00">✕ Miss</span>`;
           } else if (mInfo.status === 'DUE') {
-            badge = `<span style="background:#dbeafe; color:#1e40af; font-weight:800; font-size:10.5px; padding:3px 5px; border-radius:4px; display:inline-block;" title="Payment Due This Month">Due</span>`;
+            badge = `<span style="background:#dbeafe; color:#1e40af; font-weight:800; font-size: 11px; padding:3px 5px; border-radius:4px; display:inline-block;" title="Payment Due This Month">Due</span>`;
           }
 
           return `<td style="text-align: center; padding: 8px 4px;">${badge}</td>`;
@@ -6926,7 +6936,7 @@ closeCreateProgramModal();
                 ${avatar}
                 <div>
                   <div style="font-weight: 700; color: var(--ink);">${escapeHtml(v.name)}</div>
-                  <span class="badge badge-gold" style="font-size: 10px; padding: 1px 6px; margin-top: 2px; display: inline-block;">${escapeHtml(v.role || "Visitor / First Timer")}</span>
+                  <span class="badge badge-gold" style="font-size: 11px; padding: 1px 6px; margin-top: 2px; display: inline-block;">${escapeHtml(v.role || "Visitor / First Timer")}</span>
                 </div>
               </div>
             </td>
@@ -6982,10 +6992,10 @@ closeCreateProgramModal();
                   ${avatar}
                   <div>
                     <div style="font-weight: 800; font-size: 14.5px; color: var(--ink);">${escapeHtml(v.name)}</div>
-                    <span class="badge badge-gold" style="font-size: 10px;">${escapeHtml(v.role || "First Timer")}</span>
+                    <span class="badge badge-gold" style="font-size: 11px;">${escapeHtml(v.role || "First Timer")}</span>
                   </div>
                 </div>
-                <span class="badge badge-emerald" style="font-size: 10.5px;">${escapeHtml(v.serviceName)}</span>
+                <span class="badge badge-emerald" style="font-size: 11px;">${escapeHtml(v.serviceName)}</span>
               </div>
               <div style="font-size: 12px; color: var(--muted); margin-bottom: 10px;">
                 <div><i class="far fa-calendar-alt"></i> ${escapeHtml(v.dateStr)} · ${escapeHtml(v.time)} (${escapeHtml(v.method || "KIOSK")})</div>
@@ -7541,7 +7551,7 @@ closeCreateProgramModal();
                   <div>
                     <div style="display: flex; align-items: center; gap: 6px;">
                       <span style="font-weight: 700; color: var(--ink); cursor: pointer;" onclick="openMemberAnalyticsModal('${m.memberId}')">${escapeHtml(m.name)}</span>
-                      ${m.isVisitor ? `<span style="background:#fef3c7;color:#b45309;font-size:9.5px;font-weight:700;padding:1px 4px;border-radius:3px;">Visitor</span>` : ''}
+                      ${m.isVisitor ? `<span style="background:#fef3c7;color:#b45309;font-size: 11px;font-weight:700;padding:1px 4px;border-radius:3px;">Visitor</span>` : ''}
                     </div>
                     <div style="font-size: 11px; color: var(--muted);">${m.category} · ${catLabel} ${rateVal}%</div>
                   </div>
@@ -7577,7 +7587,7 @@ closeCreateProgramModal();
                 <div>
                   <div style="display: flex; align-items: center; gap: 6px;">
                     <span style="font-weight: 700; color: #991b1b; cursor: pointer;" onclick="openMemberAnalyticsModal('${m.memberId}')">${escapeHtml(m.name)}</span>
-                    ${m.isVisitor ? `<span style="background:#fef3c7;color:#b45309;font-size:9.5px;font-weight:700;padding:1px 4px;border-radius:3px;">Visitor</span>` : ''}
+                    ${m.isVisitor ? `<span style="background:#fef3c7;color:#b45309;font-size: 11px;font-weight:700;padding:1px 4px;border-radius:3px;">Visitor</span>` : ''}
                   </div>
                   <div style="font-size: 11px; color: var(--muted);">${m.phone || 'No phone'} · Last seen: ${m[cat]?.lastAttendedDate || 'Never'}</div>
                 </div>
@@ -7779,7 +7789,7 @@ closeCreateProgramModal();
               <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px;">
                 <div style="display: flex; align-items: center; gap: 6px;">
                   <span style="font-weight: 800; font-size: 13.5px; color: var(--ink); cursor: pointer;" onclick="openMemberAnalyticsModal('${m.memberId}')">${escapeHtml(m.name)}</span>
-                  ${m.isVisitor ? `<span style="background:#fef3c7;color:#b45309;font-size:9.5px;font-weight:700;padding:1px 4px;border-radius:3px;">Visitor</span>` : ''}
+                  ${m.isVisitor ? `<span style="background:#fef3c7;color:#b45309;font-size: 11px;font-weight:700;padding:1px 4px;border-radius:3px;">Visitor</span>` : ''}
                 </div>
                 ${streakBadge}
               </div>
@@ -7787,10 +7797,10 @@ closeCreateProgramModal();
                 ${m.category} · ${m.phone || 'No phone'}
               </div>
               <div style="display: flex; gap: 8px; font-size: 11px; background: #f8fafc; padding: 6px 8px; border-radius: 4px; margin-bottom: 8px; flex-wrap: wrap;">
-                <div><strong>Sun:</strong> ${m.sunday.rate}% <span style="color:var(--muted);font-size:10px;">(${m.sunday.attended}/${m.sunday.available})</span></div>
-                <div><strong>Wed:</strong> ${m.wednesday.rate}% <span style="color:var(--muted);font-size:10px;">(${m.wednesday.attended}/${m.wednesday.available})</span></div>
-                <div><strong>Fri:</strong> ${m.friday.rate}% <span style="color:var(--muted);font-size:10px;">(${m.friday.attended}/${m.friday.available})</span></div>
-                <div><strong>Overall:</strong> <strong style="color:var(--emerald);">${m.overall.rate}%</strong> <span style="color:var(--muted);font-size:10px;">(${m.overall.attended}/${m.overall.available})</span></div>
+                <div><strong>Sun:</strong> ${m.sunday.rate}% <span style="color:var(--muted);font-size: 11px;">(${m.sunday.attended}/${m.sunday.available})</span></div>
+                <div><strong>Wed:</strong> ${m.wednesday.rate}% <span style="color:var(--muted);font-size: 11px;">(${m.wednesday.attended}/${m.wednesday.available})</span></div>
+                <div><strong>Fri:</strong> ${m.friday.rate}% <span style="color:var(--muted);font-size: 11px;">(${m.friday.attended}/${m.friday.available})</span></div>
+                <div><strong>Overall:</strong> <strong style="color:var(--emerald);">${m.overall.rate}%</strong> <span style="color:var(--muted);font-size: 11px;">(${m.overall.attended}/${m.overall.available})</span></div>
                 <div><strong>Score:</strong> <span style="color:${m.engagement.badgeColor}; font-weight:800;">${m.engagement.score}/100</span></div>
               </div>
             </div>
@@ -7949,7 +7959,7 @@ closeCreateProgramModal();
                 <span style="font-weight: 700; color: var(--ink); cursor: pointer;" onclick="openMemberAnalyticsModal('${m.memberId}')">
                   ${escapeHtml(m.name)}
                 </span>
-                ${m.isVisitor ? `<span style="background: #fef3c7; color: #b45309; border: 1px solid #fde68a; font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 4px;">Visitor</span>` : `<span style="background: #ecfdf5; color: #047857; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px;">Member</span>`}
+                ${m.isVisitor ? `<span style="background: #fef3c7; color: #b45309; border: 1px solid #fde68a; font-size: 11px; font-weight: 800; padding: 1px 5px; border-radius: 4px;">Visitor</span>` : `<span style="background: #ecfdf5; color: #047857; font-size: 11px; font-weight: 700; padding: 1px 5px; border-radius: 4px;">Member</span>`}
               </div>
               <div style="font-size: 11px; color: var(--muted);">${m.category} · ${m.phone || 'No phone'}</div>
             </td>
@@ -7991,7 +8001,7 @@ closeCreateProgramModal();
               <div class="mob-card-header">
                 <div class="mob-card-name" onclick="openMemberAnalyticsModal('${m.memberId}')">
                   ${i + 1}. ${escapeHtml(m.name)}
-                  ${m.isVisitor ? `<span style="background:#fef3c7;color:#b45309;font-size:10px;padding:1px 5px;border-radius:3px;margin-left:4px;">Visitor</span>` : ''}
+                  ${m.isVisitor ? `<span style="background:#fef3c7;color:#b45309;font-size: 11px;padding:1px 5px;border-radius:3px;margin-left:4px;">Visitor</span>` : ''}
                 </div>
                 ${mobAllBadge}
               </div>
@@ -8074,7 +8084,7 @@ closeCreateProgramModal();
           <div style="height: 50px; width: 100%; display: flex; align-items: flex-end; background: #f1f5f9; border-radius: 3px;">
             <div style="width: 100%; height: ${mh.rate}%; background: ${mh.rate >= 70 ? '#15803d' : (mh.rate >= 30 ? '#0284c7' : (mh.rate > 0 ? '#ea580c' : '#cbd5e1'))}; border-radius: 3px;" title="${mh.monthLabel}: ${mh.attended}/${mh.totalServices} (${mh.rate}%)"></div>
           </div>
-          <span style="font-size: 9.5px; color: var(--muted);">${mh.monthLabel.split(' ')[0]}</span>
+          <span style="font-size: 11px; color: var(--muted);">${mh.monthLabel.split(' ')[0]}</span>
         </div>
       `).join('');
 
@@ -8087,7 +8097,7 @@ closeCreateProgramModal();
           </div>
           <div style="display: flex; align-items: center; gap: 6px;">
             <span style="color: var(--muted); font-size: 11px;">${c.time}</span>
-            <span class="badge-present" style="font-size: 10.5px;"><i class="fas fa-check"></i> ${c.method}</span>
+            <span class="badge-present" style="font-size: 11px;"><i class="fas fa-check"></i> ${c.method}</span>
           </div>
         </div>
       `).join('') || `<div style="color: var(--muted); padding: 10px 0;">No check-in history on record.</div>`;
@@ -8140,7 +8150,7 @@ closeCreateProgramModal();
             <div style="font-size: 11px; color: var(--muted); margin-top: 2px;">
               Longest: <strong>${sun.longestStreak || 0}</strong> · Missed: <strong>${sun.totalAttended > 0 ? (sun.consecutiveMissed || 0) : 0}</strong>
             </div>
-            <div style="font-size: 10.5px; color: ${sun.alertColor || '#0369a1'}; font-weight: 700; margin-top: 4px;">
+            <div style="font-size: 11px; color: ${sun.alertColor || '#0369a1'}; font-weight: 700; margin-top: 4px;">
               ${sun.alertLabel || 'Sunday'}
             </div>
           </div>
@@ -8154,7 +8164,7 @@ closeCreateProgramModal();
             <div style="font-size: 11px; color: var(--muted); margin-top: 2px;">
               Longest: <strong>${wed.longestStreak || 0}</strong> · Missed: <strong>${wed.totalAttended > 0 ? (wed.consecutiveMissed || 0) : 0}</strong>
             </div>
-            <div style="font-size: 10.5px; color: ${wed.alertColor || '#7c3aed'}; font-weight: 700; margin-top: 4px;">
+            <div style="font-size: 11px; color: ${wed.alertColor || '#7c3aed'}; font-weight: 700; margin-top: 4px;">
               ${wed.alertLabel || 'Wednesday'}
             </div>
           </div>
@@ -8168,7 +8178,7 @@ closeCreateProgramModal();
             <div style="font-size: 11px; color: var(--muted); margin-top: 2px;">
               Longest: <strong>${fri.longestStreak || 0}</strong> · Missed: <strong>${fri.totalAttended > 0 ? (fri.consecutiveMissed || 0) : 0}</strong>
             </div>
-            <div style="font-size: 10.5px; color: ${fri.alertColor || '#db2777'}; font-weight: 700; margin-top: 4px;">
+            <div style="font-size: 11px; color: ${fri.alertColor || '#db2777'}; font-weight: 700; margin-top: 4px;">
               ${fri.alertLabel || 'Friday'}
             </div>
           </div>
@@ -8182,7 +8192,7 @@ closeCreateProgramModal();
             <div style="font-size: 11px; color: var(--muted); margin-top: 2px;">
               Longest: <strong>${ov.longestStreak || 0}</strong> · Missed: <strong>${ov.totalAttended > 0 ? (ov.consecutiveMissed || 0) : 0}</strong>
             </div>
-            <div style="font-size: 10.5px; color: ${ov.alertColor || '#15803d'}; font-weight: 700; margin-top: 4px;">
+            <div style="font-size: 11px; color: ${ov.alertColor || '#15803d'}; font-weight: 700; margin-top: 4px;">
               ${ov.alertLabel || 'Overall'}
             </div>
           </div>
@@ -8193,22 +8203,22 @@ closeCreateProgramModal();
           <div style="background: #f8fafc; padding: 10px; border-radius: 6px; text-align: center; border: 1px solid var(--line);">
             <div style="font-size: 11px; color: var(--muted);">Sunday Fidelity</div>
             <div style="font-size: 17px; font-weight: 800; color: #0284c7;">${sun.attendancePct ?? sun.rate ?? 0}%</div>
-            <div style="font-size: 10.5px; color: var(--muted);">${sun.totalAttended ?? sun.attended ?? 0}/${sun.totalOpportunities ?? sun.available ?? 0} Sundays</div>
+            <div style="font-size: 11px; color: var(--muted);">${sun.totalAttended ?? sun.attended ?? 0}/${sun.totalOpportunities ?? sun.available ?? 0} Sundays</div>
           </div>
           <div style="background: #f8fafc; padding: 10px; border-radius: 6px; text-align: center; border: 1px solid var(--line);">
             <div style="font-size: 11px; color: var(--muted);">Wednesday Midweek</div>
             <div style="font-size: 17px; font-weight: 800; color: #8b5cf6;">${wed.attendancePct ?? wed.rate ?? 0}%</div>
-            <div style="font-size: 10.5px; color: var(--muted);">${wed.totalAttended ?? wed.attended ?? 0}/${wed.totalOpportunities ?? wed.available ?? 0} Services</div>
+            <div style="font-size: 11px; color: var(--muted);">${wed.totalAttended ?? wed.attended ?? 0}/${wed.totalOpportunities ?? wed.available ?? 0} Services</div>
           </div>
           <div style="background: #f8fafc; padding: 10px; border-radius: 6px; text-align: center; border: 1px solid var(--line);">
             <div style="font-size: 11px; color: var(--muted);">Friday Prophetic</div>
             <div style="font-size: 17px; font-weight: 800; color: #ec4899;">${fri.attendancePct ?? fri.rate ?? 0}%</div>
-            <div style="font-size: 10.5px; color: var(--muted);">${fri.totalAttended ?? fri.attended ?? 0}/${fri.totalOpportunities ?? fri.available ?? 0} Services</div>
+            <div style="font-size: 11px; color: var(--muted);">${fri.totalAttended ?? fri.attended ?? 0}/${fri.totalOpportunities ?? fri.available ?? 0} Services</div>
           </div>
           <div style="background: #f8fafc; padding: 10px; border-radius: 6px; text-align: center; border: 1px solid var(--line);">
             <div style="font-size: 11px; color: var(--muted);">Lifetime Attendance</div>
             <div style="font-size: 17px; font-weight: 800; color: #15803d;">${life.overallRate ?? ov.rate ?? 0}%</div>
-            <div style="font-size: 10.5px; color: var(--muted);">${life.totalAttended ?? ov.attended ?? 0}/${life.totalServicesHeld ?? ov.available ?? 0} Total</div>
+            <div style="font-size: 11px; color: var(--muted);">${life.totalAttended ?? ov.attended ?? 0}/${life.totalServicesHeld ?? ov.available ?? 0} Total</div>
           </div>
         </div>
 
@@ -8375,7 +8385,7 @@ closeCreateProgramModal();
                 <div style="display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px dashed #fca5a5; font-size: 12px;">
                   <div>
                     <strong>${escapeHtml(m.name)}</strong>
-                    ${m.isVisitor ? `<span style="background:#fef3c7;color:#b45309;font-size:9.5px;padding:1px 4px;border-radius:3px;">Visitor</span>` : ''}
+                    ${m.isVisitor ? `<span style="background:#fef3c7;color:#b45309;font-size: 11px;padding:1px 4px;border-radius:3px;">Visitor</span>` : ''}
                     <span style="font-size: 11px; color: var(--muted); margin-left: 4px;">(${m.phone || 'No phone'})</span>
                   </div>
                   <span style="color: #dc2626; font-weight: 800; font-size: 11px;">Missed ${m.sunday.consecutiveMissed} Sun · ${m.overall.consecutiveMissed} Total</span>
@@ -8394,7 +8404,7 @@ closeCreateProgramModal();
                 <div style="display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px dashed #bbf7d0; font-size: 12px;">
                   <div>
                     <strong>${escapeHtml(m.name)}</strong>
-                    ${m.isVisitor ? `<span style="background:#fef3c7;color:#b45309;font-size:9.5px;padding:1px 4px;border-radius:3px;">Visitor</span>` : ''}
+                    ${m.isVisitor ? `<span style="background:#fef3c7;color:#b45309;font-size: 11px;padding:1px 4px;border-radius:3px;">Visitor</span>` : ''}
                     <span style="font-size: 11px; color: var(--muted); margin-left: 4px;">(${m.category})</span>
                   </div>
                   <div style="font-size: 11px;">
@@ -9536,13 +9546,13 @@ God bless you,
         const initial = (rec.firstName.trim().charAt(0) || rec.fullName.trim().charAt(0) || 'M').toUpperCase();
         
         let badgeColor = 'background: rgba(16, 124, 65, 0.1); color: #107c41; border: 1px solid rgba(16, 124, 65, 0.25);';
-        let badgeIcon = '<i class="fas fa-check" style="font-size: 9px; margin-right: 3px;"></i>';
+        let badgeIcon = '<i class="fas fa-check" style="font-size: 11px; margin-right: 3px;"></i>';
         if (rec.isGuest) {
           badgeColor = 'background: rgba(200, 155, 85, 0.15); color: #b45309; border: 1px solid rgba(200, 155, 85, 0.35);';
-          badgeIcon = '<i class="fas fa-star" style="font-size: 9px; margin-right: 3px;"></i>';
+          badgeIcon = '<i class="fas fa-star" style="font-size: 11px; margin-right: 3px;"></i>';
         } else if (rec.category === 'Absent Member') {
           badgeColor = 'background: rgba(239, 68, 68, 0.1); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.25);';
-          badgeIcon = '<i class="fas fa-user-clock" style="font-size: 9px; margin-right: 3px;"></i>';
+          badgeIcon = '<i class="fas fa-user-clock" style="font-size: 11px; margin-right: 3px;"></i>';
         }
 
         html += `

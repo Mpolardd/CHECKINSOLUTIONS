@@ -3,6 +3,21 @@
  * Uses Node.js native fetch & assert to validate zero-trust authorization, PII sanitization, role matrix,
  * member persistence, soft deletion, phone normalization, and cron execution without external dependencies.
  */
+// This suite creates and deletes members. It must never run against the live
+// database, so it only runs when a separate TEST_DATABASE_URL is provided.
+const path = require('path');
+require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
+if (!process.env.TEST_DATABASE_URL) {
+  console.error('Refusing to run: set TEST_DATABASE_URL to a disposable test database (never production).');
+  process.exit(1);
+}
+if (process.env.TEST_DATABASE_URL === process.env.DATABASE_URL) {
+  console.error('Refusing to run: TEST_DATABASE_URL is the same as DATABASE_URL.');
+  process.exit(1);
+}
+process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
+process.env.NODE_ENV = 'test';
+
 const assert = require('assert');
 const http = require('http');
 const jwt = require('jsonwebtoken');
@@ -10,7 +25,7 @@ const app = require('../src/app');
 const prisma = require('../src/config/prisma');
 const { normalizePhone } = require('../src/utils/phone');
 
-const JWT_SECRET = process.env.JWT_ACCESS_SECRET || 'church_mgmt_secret_dev_fallback_only';
+const JWT_SECRET = process.env.JWT_ACCESS_SECRET;
 
 function makeToken(sub, role) {
   return jwt.sign({ sub, role, memberId: null }, JWT_SECRET, { expiresIn: '1h' });
@@ -214,7 +229,7 @@ async function runTests() {
 
     await test('Reminders: Request with valid x-cron-secret processes pending jobs and returns 200', async () => {
       const res = await fetch(`${baseUrl}/reminders/process`, {
-        headers: { 'x-cron-secret': 'solutions_cron_secure_key_2026' }
+        headers: { 'x-cron-secret': process.env.CRON_SECRET || '' }
       });
       assert.strictEqual(res.status, 200);
       const data = await res.json();

@@ -20,14 +20,14 @@ Full-stack Church Management & Attendance Kiosk System built for Solutions Faith
    cd backend && npm install
    cd ../web && npm install
    ```
-3. **Database Setup**:
+3. **Database Setup** (only against a local or new database — `backend/.env` may point at the live one):
    ```bash
    cd backend
    npx prisma generate
-   npx prisma migrate dev --name init
+   npx prisma migrate deploy
    npm run seed
    ```
-4. **Run Application**:
+4. **Run Application** (API and website together; never touches the database schema):
    ```bash
    ./start.sh
    ```
@@ -37,7 +37,22 @@ Full-stack Church Management & Attendance Kiosk System built for Solutions Faith
      - Admin Portal: `http://localhost:5173/admin`
      - Treasury Portal: `http://localhost:5173/finance`
 
+## 🧪 Tests
+
+The test suite creates and deletes members, so it only runs against a separate database:
+```bash
+cd backend
+TEST_DATABASE_URL=postgresql://…your-test-db… npm test
+```
+
+## 🛠 Scripts
+
+One-off data imports live in `backend/scripts/` (e.g. `node scripts/import_csv_report_members.js path/to/report.csv`).
+
 ## ☁️ Deploying to Vercel
+
+Set these environment variables in Vercel: `DATABASE_URL`, `DIRECT_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `CRON_SECRET` (required for the daily reminder and monthly report jobs), and the Arkesel/Supabase keys from `backend/.env.example`.
+
 
 1. **Push to GitHub**: This repository is already connected to [https://github.com/Mpolardd/CHECKINSOLUTIONS](https://github.com/Mpolardd/CHECKINSOLUTIONS).
 2. **Import into Vercel**:

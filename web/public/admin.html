@@ -34,21 +34,9 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   
+  <link rel="stylesheet" href="/css/theme.css" />
   <style>
     :root {
-      --ink: #0d1a14;
-      --muted: #5e6d65;
-      --light: #f4f6f5;
-      --line: #d8e2dc;
-      --white: #ffffff;
-      --emerald: #14532d;
-      --emerald-dark: #072216;
-      --accent: #c89b55;
-      --accent-hover: #b38642;
-      --blue: #2563eb;
-      --rose: #be123c;
-      --gold: #b45309;
-      --gold-bg: #fffbeb;
       --max: 1300px;
     }
 
@@ -133,7 +121,7 @@
     }
 
     .brand-sub {
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 700;
       color: #dfb26c;
       background: rgba(200, 155, 85, 0.14);
@@ -1041,6 +1029,18 @@
       .filter-inputs-row { width: 100%; justify-content: space-between; }
     }
 
+    /* Tablets: one swipeable row of tabs instead of five wrapped rows */
+    @media (min-width: 701px) and (max-width: 1024px) {
+      .admin-tabs-bar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scroll-snap-type: x proximity;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+      }
+      .tab-btn { flex: 0 0 auto; scroll-snap-align: start; padding: 10px 16px; }
+    }
+
     @media (max-width: 700px) {
       /* Hide desktop tab bar, show hamburger */
       .admin-tabs-bar { display: none !important; }
@@ -1054,7 +1054,7 @@
       .metrics-row { grid-template-columns: repeat(2, 1fr) !important; gap: 8px !important; }
       .metric-box { padding: 12px 10px; }
       .metric-num { font-size: 18px; }
-      .metric-label { font-size: 10px; }
+      .metric-label { font-size: 11px; }
       .metric-icon { font-size: 15px; }
 
       /* Card headers stack vertically */
@@ -1143,7 +1143,7 @@
         line-height: 1.2 !important;
       }
       .brand-sub {
-        font-size: 9px !important;
+        font-size: 11px !important;
         padding: 0 !important;
         background: transparent !important;
         border: none !important;
@@ -1344,7 +1344,7 @@
       background: var(--accent, #c89b55);
       color: #111;
       font-weight: 800;
-      font-size: 10.5px;
+      font-size: 11px;
       padding: 2px 7px;
       border-radius: 4px;
       letter-spacing: 0.05em;
@@ -1502,7 +1502,7 @@
       background: rgba(37, 211, 102, 0.18);
       border: 1px solid rgba(37, 211, 102, 0.45);
       color: #25d366;
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.06em;
@@ -1516,7 +1516,7 @@
       color: #fde047;
       padding: 2.5px 8px;
       border-radius: 20px;
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
@@ -1578,7 +1578,7 @@
       line-height: 1.15;
     }
     .msg-stat-chip-label {
-      font-size: 9px;
+      font-size: 11px;
       font-weight: 800;
       color: rgba(255, 255, 255, 0.65);
       text-transform: uppercase;
@@ -1592,7 +1592,7 @@
       margin: 1px 0;
     }
     .msg-stat-chip-sub {
-      font-size: 9px;
+      font-size: 11px;
       color: rgba(255, 255, 255, 0.55);
       font-weight: 600;
       white-space: nowrap;
@@ -1898,7 +1898,7 @@
     .suggestion-item { padding: 10px 14px; cursor: pointer; font-size: 13.5px; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; text-align: left; }
     .suggestion-item:last-child { border-bottom: none; }
     .suggestion-item:hover { background: #f0fdf4; }
-    .suggestion-item .member-tag { font-size: 10px; font-weight: 800; text-transform: uppercase; background: #f1f5f9; color: var(--muted); padding: 2px 6px; border-radius: 4px; }
+    .suggestion-item .member-tag { font-size: 11px; font-weight: 800; text-transform: uppercase; background: #f1f5f9; color: var(--muted); padding: 2px 6px; border-radius: 4px; }
   </style>
 </head>
 
@@ -2109,7 +2109,7 @@
           <div class="metric-label">Total Collections</div>
         </div>
         <div class="metric-box">
-          <div class="metric-num" id="statFinTithes" style="color: var(--accent);">GHS 0.00</div>
+          <div class="metric-num" id="statFinTithes" style="color: var(--accent-ink);">GHS 0.00</div>
           <div class="metric-label">Tithes Collections</div>
         </div>
         <div class="metric-box">
@@ -2536,7 +2536,7 @@
       </div>
 
       <!-- Top 8 Summary KPI Cards -->
-      <div class="metrics-row" style="grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin-top: 14px;">
+      <div class="metrics-row" style="grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); margin-top: 14px;">
         <div class="metric-box">
           <div class="metric-num" id="statAnTotalMembers">0</div>
           <div class="metric-label" id="statAnTotalMembersLabel">Total Attendees Analyzed</div>
@@ -2591,7 +2591,7 @@
           </div>
           
           <!-- Service Streaks View Switcher -->
-          <div style="display: flex; gap: 6px; background: white; padding: 4px; border: 1px solid #bae6fd; border-radius: 6px;">
+          <div style="display: flex; flex-wrap: wrap; gap: 6px; background: white; padding: 4px; border: 1px solid #bae6fd; border-radius: 6px;">
             <button class="btn-preset active" id="btnStreakTabOverall" onclick="switchStreakServiceTab('overall')" style="font-size: 12px; font-weight: 700;">
               ⚡ All Services
             </button>
@@ -2608,7 +2608,7 @@
         </div>
 
         <!-- 4 Progressive Alert Metric Boxes (Dynamically updated for selected service tab) -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 10px; margin-bottom: 14px;">
           <div style="background: white; padding: 12px; border-radius: 6px; border: 1px solid #bbf7d0; border-left: 4px solid #16a34a; cursor: pointer;" onclick="filterTableByActiveStreakCategory('FAITHFUL')">
             <div style="display: flex; justify-content: space-between; align-items: center;">
               <span style="font-size: 12px; font-weight: 700; color: #15803d;" id="labelStreakFaithful">🟢 Faithful</span>
@@ -2647,7 +2647,7 @@
         </div>
 
         <!-- Streaks Sub-Panels (Leaderboards & Immediate Pastoral Action Cards) -->
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+        <div class="stack-mobile" style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
           <!-- Left: Current Streaks Leaderboard -->
           <div style="background: white; border-radius: 6px; padding: 12px; border: 1px solid var(--line);">
             <div style="font-weight: 800; font-size: 13px; color: var(--ink); margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;">
@@ -2673,7 +2673,7 @@
       </div>
 
       <!-- Visual Analytics Charts Grid (Chart.js) -->
-      <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; margin-top: 18px;">
+      <div class="stack-tablet" style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; margin-top: 18px;">
         <!-- Chart 1: Monthly Attendance Trends -->
         <div class="admin-card" style="margin: 0; padding: 14px;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
@@ -2733,7 +2733,7 @@
         </div>
 
         <!-- Watchlist Container (Cards layout) -->
-        <div id="analyticsWatchlistGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px;">
+        <div id="analyticsWatchlistGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 10px;">
           <!-- Injected by JS -->
         </div>
       </div>
@@ -2820,7 +2820,7 @@
           <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
             <!-- Service Filter Dropdown -->
             <div style="display: flex; align-items: center; gap: 6px; background: white; padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px;">
-              <i class="fas fa-church" style="color: var(--accent); font-size: 13px;"></i>
+              <i class="fas fa-church" style="color: var(--accent-ink); font-size: 13px;"></i>
               <select id="visServiceSelect" class="form-ctrl" style="border: none; padding: 2px 4px; font-size: 13px; font-weight: 700; color: var(--ink); cursor: pointer;" onchange="handleVisFilterChange()" title="Filter by Church Service">
                 <option value="ALL">All Church Services</option>
                 <option value="Sunday: Family &amp; Friends Service">Sunday: Family &amp; Friends Service</option>
@@ -2939,7 +2939,7 @@
         <div style="display: flex; gap: 12px; margin: 18px 0 16px 0; border-bottom: 1.5px solid var(--line); padding-bottom: 14px; flex-wrap: wrap; align-items: center; justify-content: space-between;">
           <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
             <button id="btnDirFilterMembers" class="btn-main" style="padding: 10px 20px; font-size: 13.5px; font-weight: 800; border-radius: 8px; background: var(--ink); color: white; border: none; cursor: pointer; transition: all 0.2s;" onclick="setMemberDirectorySubTab('MEMBERS')">
-              <i class="fa-solid fa-users" style="color: var(--accent); margin-right: 6px;"></i> Permanent Church Members <span id="dirCountMembers" style="background: rgba(255,255,255,0.22); padding: 2px 9px; border-radius: 12px; margin-left: 6px; font-size: 11.5px;">0</span>
+              <i class="fa-solid fa-users" style="color: var(--accent-ink); margin-right: 6px;"></i> Permanent Church Members <span id="dirCountMembers" style="background: rgba(255,255,255,0.22); padding: 2px 9px; border-radius: 12px; margin-left: 6px; font-size: 11.5px;">0</span>
             </button>
             <button id="btnDirFilterGuests" class="btn-main" style="padding: 10px 20px; font-size: 13.5px; font-weight: 800; border-radius: 8px; background: #fffbeb; color: #b45309; border: 1.5px solid #fde68a; cursor: pointer; transition: all 0.2s;" onclick="setMemberDirectorySubTab('GUESTS')">
               <i class="fa-solid fa-star" style="color: #d97706; margin-right: 6px;"></i> First-Timers & New Visitors <span id="dirCountGuests" style="background: #fef3c7; color: #92400e; padding: 2px 9px; border-radius: 12px; margin-left: 6px; font-size: 11.5px; border: 1px solid #fde68a;">0</span>
@@ -2952,7 +2952,7 @@
           <!-- Gender Filter Pill Group -->
           <div style="display: flex; align-items: center; gap: 8px; background: #f8fafc; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--line); flex-wrap: wrap;">
             <span style="font-size: 11.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; display: flex; align-items: center; gap: 5px;">
-              <i class="fa-solid fa-venus-mars" style="color: var(--accent);"></i> Gender:
+              <i class="fa-solid fa-venus-mars" style="color: var(--accent-ink);"></i> Gender:
             </span>
             <div class="filter-presets" style="display: flex; gap: 4px;">
               <button type="button" class="btn-preset active" id="btnGenderFilterAll" onclick="setMemberGenderFilter('ALL')" style="font-weight: 700; font-size: 12px; padding: 5px 12px; border-radius: 6px;">
@@ -2990,7 +2990,7 @@
       <!-- Current Active Kiosk Service / Program Controller Banner -->
       <div class="filter-toolbar" style="background: #072216; color: white; border: 1.5px solid var(--accent); padding: 22px;">
         <div style="flex: 1; min-width: 280px;">
-          <div style="font-size: 11px; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 4px;">
+          <div style="font-size: 11px; font-weight: 800; color: var(--accent-ink); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 4px;">
             <i class="fas fa-tower-broadcast"></i> Live Kiosk Service Controller
           </div>
           <h2 style="font-family: Manrope, sans-serif; font-size: 20px; color: white; margin-bottom: 4px;" id="adminKioskActiveDisplay">
@@ -3053,7 +3053,7 @@
                 <span class="msg-pulse-dot"></span> WhatsApp Gateway Active
               </span>
               <span class="msg-tag-badge">
-                <i class="fas fa-bolt" style="font-size: 9px;"></i> Direct &amp; Bulk Dispatch
+                <i class="fas fa-bolt" style="font-size: 11px;"></i> Direct &amp; Bulk Dispatch
               </span>
             </div>
           </div>
@@ -3097,7 +3097,7 @@
             <div class="msg-stat-chip-info">
               <div class="msg-stat-chip-label" style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
                 <span>Arkesel SMS</span>
-                <i class="fas fa-sync-alt" style="font-size: 10px; cursor: pointer; color: #94a3b8;" title="Refresh SMS Balance" onclick="loadArkeselSmsBalance()"></i>
+                <i class="fas fa-sync-alt" style="font-size: 11px; cursor: pointer; color: #94a3b8;" title="Refresh SMS Balance" onclick="loadArkeselSmsBalance()"></i>
               </div>
               <div class="msg-stat-chip-val" id="msgStatSmsBalance" style="font-size: 13px; color: #38bdf8; white-space: nowrap;">SMS Gateway</div>
               <div class="msg-stat-chip-sub" id="msgStatSmsMainBalance">Direct &amp; Bulk SMS</div>
@@ -3138,15 +3138,15 @@
             <div class="card-head-row" style="margin-bottom: 12px;">
               <div>
                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 3px;">
-                  <span style="background: #e8f5e9; color: #15803d; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.06em;">Step 1</span>
-                  <h2 class="card-title" style="font-size: 15.5px; margin: 0;"><i class="fas fa-filter" style="color: var(--accent); margin-right: 4px;"></i> Gathering &amp; Target Audience</h2>
+                  <span style="background: #e8f5e9; color: #15803d; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.06em;">Step 1</span>
+                  <h2 class="card-title" style="font-size: 15.5px; margin: 0;"><i class="fas fa-filter" style="color: var(--accent-ink); margin-right: 4px;"></i> Gathering &amp; Target Audience</h2>
                 </div>
                 <p class="card-sub" style="margin: 0; font-size: 12px;">Choose the church service, session date, audience segment, and note template.</p>
               </div>
             </div>
 
             <!-- Gathering Controls Grid -->
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
+            <div class="stack-mobile" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
               <div>
                 <label class="form-label" style="font-weight: 700; font-size: 11.5px; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center;">
                   <span><i class="fas fa-church" style="color: var(--emerald); margin-right: 4px;"></i> Program / Service</span>
@@ -3168,7 +3168,7 @@
             <!-- Audience Segment Filter Bar -->
             <div style="margin-bottom: 14px;">
               <label class="form-label" style="font-weight: 700; font-size: 11.5px; margin-bottom: 6px;">
-                <i class="fas fa-users" style="color: var(--accent); margin-right: 4px;"></i> Target Recipient Group:
+                <i class="fas fa-users" style="color: var(--accent-ink); margin-right: 4px;"></i> Target Recipient Group:
               </label>
 
               <!-- Hidden select kept in sync for logic -->
@@ -3191,7 +3191,7 @@
                   <i class="fas fa-heart-crack" style="color: #dc2626;"></i> Absent Members (Check-In)
                 </button>
                 <button type="button" class="msg-segment-btn" data-group="VISITORS" onclick="setMsgTargetGroup('VISITORS')">
-                  <i class="fas fa-star" style="color: var(--accent);"></i> 1st Time Visitors
+                  <i class="fas fa-star" style="color: var(--accent-ink);"></i> 1st Time Visitors
                 </button>
                 <button type="button" class="msg-segment-btn" data-group="ALL_MEMBERS" onclick="setMsgTargetGroup('ALL_MEMBERS')">
                   <i class="fas fa-address-book" style="color: #2563eb;"></i> Full Directory
@@ -3281,7 +3281,7 @@
               <div id="msgPreviewBubbleContent" style="font-size: 12.5px; color: #111b21; white-space: pre-wrap; line-height: 1.55; word-break: break-word;">
                 <!-- Injected live -->
               </div>
-              <div style="text-align: right; font-size: 10.5px; color: #667781; margin-top: 6px; display: flex; justify-content: flex-end; align-items: center; gap: 4px;">
+              <div style="text-align: right; font-size: 11px; color: #667781; margin-top: 6px; display: flex; justify-content: flex-end; align-items: center; gap: 4px;">
                 <span id="msgPreviewTime">Just now</span>
                 <i class="fa-solid fa-check-double" style="color: #53bdeb; font-size: 12px;"></i>
               </div>
@@ -3313,7 +3313,7 @@
                 <i class="fa-brands fa-whatsapp" style="font-size: 15px;"></i> WhatsApp Queue
               </button>
               <button type="button" class="btn-main" style="background: #ffffff; color: var(--ink); border: 1px solid var(--line); padding: 8px 12px; font-size: 12px; font-weight: 700; border-radius: 8px;" onclick="copyAllRecipientPhones()" title="Copy comma-separated phone numbers for SMS/WhatsApp Broadcast list">
-                <i class="fas fa-copy" style="color: var(--accent);"></i> Copy Numbers
+                <i class="fas fa-copy" style="color: var(--accent-ink);"></i> Copy Numbers
               </button>
               <button type="button" class="btn-main" style="background: #107c41; color: white; border: none; padding: 8px 12px; font-size: 12px; font-weight: 700; border-radius: 8px;" onclick="exportMessagingRosterCsv()" title="Download CSV roster">
                 <i class="fas fa-file-excel"></i> Export CSV
@@ -3408,7 +3408,7 @@
       <div style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
         <div>
           <h2 style="font-family: Manrope, sans-serif; font-size: 22px; font-weight: 800; color: var(--ink);" id="partnershipHeaderTitle">
-            <i class="fas fa-handshake" style="color: var(--accent); margin-right: 8px;"></i> Ministry Partners &amp; Monthly Pledges
+            <i class="fas fa-handshake" style="color: var(--accent-ink); margin-right: 8px;"></i> Ministry Partners &amp; Monthly Pledges
           </h2>
           <p style="font-size: 13.5px; color: var(--muted); margin-top: 4px;" id="partnershipHeaderDesc">
             Manage Covenant Partnership, Welfare dues, and custom collections like Men Collection in real-time.
@@ -3435,7 +3435,7 @@
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
           <div>
             <span style="font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em;">
-              <i class="fas fa-layer-group" style="color: var(--accent); margin-right: 4px;"></i> Collection &amp; Pledge Funds
+              <i class="fas fa-layer-group" style="color: var(--accent-ink); margin-right: 4px;"></i> Collection &amp; Pledge Funds
             </span>
             <span style="font-size: 12.5px; color: var(--muted); margin-left: 8px;">(Click any card to manage its records &amp; matrix)</span>
           </div>
@@ -3447,7 +3447,7 @@
         <!-- Quick Collection Tabs Strip -->
         <div id="collectionTabsNav" style="display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none;"></div>
 
-        <div id="collectionTypesGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px;">
+        <div id="collectionTypesGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 14px;">
           <!-- Injected dynamically by renderCollectionTypeCards() -->
         </div>
       </div>
@@ -3459,7 +3459,7 @@
           <div class="metric-label" id="lblStatPartCount">Active Contributors</div>
         </div>
         <div class="metric-box">
-          <div class="metric-num" id="statPartPledged" style="color: var(--accent);">GHS 0.00</div>
+          <div class="metric-num" id="statPartPledged" style="color: var(--accent-ink);">GHS 0.00</div>
           <div class="metric-label">Total Monthly Pledged</div>
         </div>
         <div class="metric-box">
@@ -3599,7 +3599,7 @@
             <span><i class="fas fa-flag-checkered" style="color: #c5221f;"></i> Completed Service Session Reports (<span id="archivedReportsCount">0</span>)</span>
             <span style="font-size: 12px; color: var(--muted); font-weight: 500;">Generated automatically when service check-in ends</span>
           </div>
-          <div id="archivedReportsCardList" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px;">
+          <div id="archivedReportsCardList" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 14px;">
             <!-- Injected via JS -->
           </div>
         </div>
@@ -3611,7 +3611,7 @@
             <div class="metric-label">Total Check-In Logs</div>
           </div>
           <div class="metric-box">
-            <div class="metric-num" id="repAttUniqueMembers" style="color: var(--accent);">0</div>
+            <div class="metric-num" id="repAttUniqueMembers" style="color: var(--accent-ink);">0</div>
             <div class="metric-label">Unique Members Attended</div>
           </div>
           <div class="metric-box">
@@ -3627,7 +3627,7 @@
         <!-- Compiled Service Attendance Reports Ledger -->
         <div class="fin-card-box">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-            <strong style="font-family: Manrope, sans-serif; font-size: 16px;"><i class="fas fa-clipboard-check" style="color: var(--accent); margin-right: 6px;"></i> Compiled Service Attendance Reports Ledger</strong>
+            <strong style="font-family: Manrope, sans-serif; font-size: 16px;"><i class="fas fa-clipboard-check" style="color: var(--accent-ink); margin-right: 6px;"></i> Compiled Service Attendance Reports Ledger</strong>
             <span style="font-size: 12.5px; color: var(--muted);" id="repAttCountText">0 Compiled Reports</span>
           </div>
           <div class="table-responsive">
@@ -3705,7 +3705,7 @@
             <div class="metric-label">Grand Total Collections</div>
           </div>
           <div class="metric-box">
-            <div class="metric-num" id="repFinTithes" style="color: var(--accent);">GHS 0.00</div>
+            <div class="metric-num" id="repFinTithes" style="color: var(--accent-ink);">GHS 0.00</div>
             <div class="metric-label">Total Tithes</div>
           </div>
           <div class="metric-box">
@@ -3756,14 +3756,14 @@
     <div id="secSettings" style="display: none;">
       <div style="margin-bottom: 22px;">
         <h2 style="font-family: Manrope, sans-serif; font-size: 22px; font-weight: 800; color: var(--ink);">
-          <i class="fas fa-user-gear" style="color: var(--accent); margin-right: 8px;"></i> Account Profile &amp; Settings
+          <i class="fas fa-user-gear" style="color: var(--accent-ink); margin-right: 8px;"></i> Account Profile &amp; Settings
         </h2>
         <p style="font-size: 13.5px; color: var(--muted); margin-top: 4px;">
           Manage your administrator profile details and update your security password.
         </p>
       </div>
 
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; align-items: flex-start;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 20px; align-items: flex-start;">
         <!-- Left Column: User Profile Card -->
         <div class="admin-card" style="margin-bottom: 0; padding: 24px; border: 1px solid var(--line);">
           <div style="display: flex; align-items: center; gap: 16px;">
@@ -3855,7 +3855,7 @@
           </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+        <div class="stack-mobile" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
           <div>
             <label class="form-label" style="font-weight: 700; font-size: 12px;">Arkesel API Key (Optional Override)</label>
             <input type="password" id="settingsSmsApiKey" class="form-ctrl" placeholder="Configured securely in backend (.env)" autocomplete="off" style="font-family: monospace; font-size: 12.5px;" />
@@ -3893,7 +3893,7 @@
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <button type="button" class="btn-main" style="background: #ffffff; color: var(--ink); border: 1px solid var(--line); padding: 8px 14px; font-size: 12.5px; font-weight: 700; border-radius: 8px;" onclick="resetSettingsMsgTemplate()">
-              <i class="fas fa-rotate-left" style="color: var(--accent);"></i> Reset to Default
+              <i class="fas fa-rotate-left" style="color: var(--accent-ink);"></i> Reset to Default
             </button>
             <button type="button" class="btn-main" style="background: linear-gradient(135deg, #107c41 0%, #064e3b 100%); color: white; padding: 8px 18px; font-size: 12.5px; font-weight: 800; border: none; border-radius: 8px; box-shadow: 0 4px 12px rgba(16,124,65,0.25);" onclick="saveSettingsMsgTemplate()">
               <i class="fas fa-floppy-disk"></i> Save Template
@@ -3917,7 +3917,7 @@
         <!-- Personalization Tokens Chips in Settings -->
         <div style="margin-bottom: 14px; background: #f8fafc; padding: 12px 14px; border-radius: 10px; border: 1px dashed var(--line);">
           <div style="font-size: 11.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px;">
-            <span><i class="fas fa-tags" style="color: var(--accent); margin-right: 4px;"></i> Insert Personalization Tokens (At Cursor Position):</span>
+            <span><i class="fas fa-tags" style="color: var(--accent-ink); margin-right: 4px;"></i> Insert Personalization Tokens (At Cursor Position):</span>
             <span style="font-size: 11px; text-transform: none; font-weight: 600; color: #15803d;"><i class="fas fa-info-circle"></i> Tokens automatically replace recipient details upon dispatch</span>
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -3965,8 +3965,8 @@
           <input type="hidden" id="newMemPhotoUrl" />
           <div id="newMemPhotoPreview">
             <div onclick="document.getElementById('newMemPhotoFile').click()" style="width: 64px; height: 64px; border-radius: 50%; border: 2px dashed #94a3b8; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; color: var(--muted); background: white; transition: all 0.2s;" title="Click to upload photo">
-              <i class="fas fa-camera" style="font-size: 18px; color: var(--accent);"></i>
-              <span style="font-size: 9px; font-weight: 700; margin-top: 2px;">Upload</span>
+              <i class="fas fa-camera" style="font-size: 18px; color: var(--accent-ink);"></i>
+              <span style="font-size: 11px; font-weight: 700; margin-top: 2px;">Upload</span>
             </div>
           </div>
           <div>
@@ -3976,7 +3976,7 @@
           </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="stack-mobile" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
           <div class="form-group">
             <label for="newMemFirst" class="form-label">First Name *</label>
             <input required id="newMemFirst" class="form-ctrl" placeholder="e.g. Emmanuel" />
@@ -3987,7 +3987,7 @@
           </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="stack-mobile" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
           <div class="form-group">
             <label for="newMemCategory" class="form-label">Member Category *</label>
             <select required id="newMemCategory" class="form-ctrl" onchange="toggleAddGuardianField(this.value)">
@@ -4013,7 +4013,7 @@
           </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 12px;">
+        <div class="stack-mobile" style="display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 12px;">
           <div class="form-group">
             <label for="newMemPhone" class="form-label" id="lblAddPhone">Phone Number *</label>
             <input required id="newMemPhone" type="tel" class="form-ctrl" placeholder="e.g. 024 676 0711" />
@@ -4029,7 +4029,7 @@
           <input required id="newMemAddress" class="form-ctrl" placeholder="e.g. Spintex Road, Accra" />
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="stack-mobile" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
           <div class="form-group">
             <label for="newMemDob" class="form-label">Date of Birth (DOB) <span style="font-size: 11px; color: var(--muted); font-weight: normal;">(Optional)</span></label>
             <input id="newMemDob" type="date" class="form-ctrl" />
@@ -4081,8 +4081,8 @@
           <input type="hidden" id="editMemPhotoUrl" />
           <div id="editMemPhotoPreview">
             <div onclick="document.getElementById('editMemPhotoFile').click()" style="width: 64px; height: 64px; border-radius: 50%; border: 2px dashed #94a3b8; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; color: var(--muted); background: white; transition: all 0.2s;" title="Click to upload photo">
-              <i class="fas fa-camera" style="font-size: 18px; color: var(--accent);"></i>
-              <span style="font-size: 9px; font-weight: 700; margin-top: 2px;">Upload</span>
+              <i class="fas fa-camera" style="font-size: 18px; color: var(--accent-ink);"></i>
+              <span style="font-size: 11px; font-weight: 700; margin-top: 2px;">Upload</span>
             </div>
           </div>
           <div>
@@ -4092,7 +4092,7 @@
           </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="stack-mobile" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
           <div class="form-group">
             <label for="editMemFirst" class="form-label">First Name *</label>
             <input required id="editMemFirst" class="form-ctrl" />
@@ -4103,7 +4103,7 @@
           </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="stack-mobile" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
           <div class="form-group">
             <label for="editMemCategory" class="form-label">Category *</label>
             <select required id="editMemCategory" class="form-ctrl" onchange="handleEditCategoryChange(this.value)">
@@ -4128,7 +4128,7 @@
           </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 12px;">
+        <div class="stack-mobile" style="display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 12px;">
           <div class="form-group">
             <label for="editMemPhone" class="form-label" id="lblEditPhone">Phone Number *</label>
             <input required id="editMemPhone" type="tel" class="form-ctrl" />
@@ -4144,7 +4144,7 @@
           <input required id="editMemAddress" class="form-ctrl" />
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="stack-mobile" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
           <div class="form-group">
             <label for="editMemDob" class="form-label">Date of Birth (DOB) <span style="font-size: 11px; color: var(--muted); font-weight: normal;">(Optional)</span></label>
             <input id="editMemDob" type="date" class="form-ctrl" />
@@ -4195,7 +4195,7 @@
           <input required id="progName" class="form-ctrl" placeholder="e.g. 7-Day Prophetic Miracle Revival 2026" />
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="stack-mobile" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
           <div class="form-group">
             <label for="progCategory" class="form-label">Category / Type *</label>
             <select required id="progCategory" class="form-ctrl">
@@ -4217,7 +4217,7 @@
           <div style="border: 2px dashed var(--line); border-radius: 6px; padding: 18px; text-align: center; background: #fafbfa; cursor: pointer; transition: all 0.2s;" onclick="document.getElementById('progFlyerFileInput').click()">
             <input type="file" id="progFlyerFileInput" accept="image/*,.heic,.heif,image/heic,image/heif" style="display: none;" onchange="handleProgramFlyerAttachment(this)" />
             <div id="progFlyerPlaceholder">
-              <i class="fas fa-cloud-arrow-up" style="font-size: 28px; color: var(--accent); margin-bottom: 6px;"></i>
+              <i class="fas fa-cloud-arrow-up" style="font-size: 28px; color: var(--accent-ink); margin-bottom: 6px;"></i>
               <div style="font-weight: 700; font-size: 13.5px; color: var(--ink);">Click to Browse & Attach Flyer Image</div>
               <div style="font-size: 11.5px; color: var(--muted); margin-top: 2px;">Select image from your computer or phone (JPG, PNG, WEBP, HEIC)</div>
             </div>
@@ -4274,7 +4274,7 @@
           <input required id="editProgName" class="form-ctrl" />
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="stack-mobile" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
           <div class="form-group">
             <label for="editProgCategory" class="form-label">Category / Tag *</label>
             <select required id="editProgCategory" class="form-ctrl">
@@ -4334,7 +4334,7 @@
       <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
         <div>
           <h2 style="font-family: Manrope, sans-serif; font-size: 21px; font-weight: 800; color: var(--ink); margin-bottom: 4px;">
-            <i class="fas fa-user-shield" style="color: var(--accent);"></i> Sub-Admin Staff &amp; Privileges
+            <i class="fas fa-user-shield" style="color: var(--accent-ink);"></i> Sub-Admin Staff &amp; Privileges
           </h2>
           <p style="font-size: 13px; color: var(--muted);">Create sub-admins and assign tab privileges (Attendance, Members, Programs, Finance)</p>
         </div>
@@ -4385,32 +4385,32 @@
           <div style="display: flex; flex-direction: column; gap: 10px;">
             <label for="permAttendance" style="display: flex; align-items: center; gap: 10px; font-size: 13.5px; cursor: pointer; font-weight: 700;">
             <input type="checkbox" id="permAttendance" aria-label="Attendance Check-In Privilege" checked style="width: 18px; height: 18px; accent-color: var(--emerald);" />
-              <span><i class="fa-solid fa-clipboard-user" style="color: var(--accent); margin-right: 6px;"></i> Attendance &amp; Demographics</span>
+              <span><i class="fa-solid fa-clipboard-user" style="color: var(--accent-ink); margin-right: 6px;"></i> Attendance &amp; Demographics</span>
             </label>
 
             <label for="permMembers" style="display: flex; align-items: center; gap: 10px; font-size: 13.5px; cursor: pointer; font-weight: 700;">
             <input type="checkbox" id="permMembers" aria-label="Member Directory Privilege" checked style="width: 18px; height: 18px; accent-color: var(--emerald);" />
-              <span><i class="fa-solid fa-address-book" style="color: var(--accent); margin-right: 6px;"></i> Member Directory</span>
+              <span><i class="fa-solid fa-address-book" style="color: var(--accent-ink); margin-right: 6px;"></i> Member Directory</span>
             </label>
 
             <label for="permPrograms" style="display: flex; align-items: center; gap: 10px; font-size: 13.5px; cursor: pointer; font-weight: 700;">
             <input type="checkbox" id="permPrograms" aria-label="Programs Management Privilege" checked style="width: 18px; height: 18px; accent-color: var(--emerald);" />
-              <span><i class="fa-solid fa-calendar-days" style="color: var(--accent); margin-right: 6px;"></i> Services &amp; Programs Setup</span>
+              <span><i class="fa-solid fa-calendar-days" style="color: var(--accent-ink); margin-right: 6px;"></i> Services &amp; Programs Setup</span>
             </label>
 
             <label for="permFinance" style="display: flex; align-items: center; gap: 10px; font-size: 13.5px; cursor: pointer; font-weight: 700;">
             <input type="checkbox" id="permFinance" aria-label="Finance Privilege" style="width: 18px; height: 18px; accent-color: var(--emerald);" />
-              <span><i class="fa-solid fa-coins" style="color: var(--accent); margin-right: 6px;"></i> Service Financials (Record Tithes/Offerings)</span>
+              <span><i class="fa-solid fa-coins" style="color: var(--accent-ink); margin-right: 6px;"></i> Service Financials (Record Tithes/Offerings)</span>
             </label>
 
             <label for="permPartnership" style="display: flex; align-items: center; gap: 10px; font-size: 13.5px; cursor: pointer; font-weight: 700;">
             <input type="checkbox" id="permPartnership" aria-label="Partnership Privilege" checked style="width: 18px; height: 18px; accent-color: var(--emerald);" />
-              <span><i class="fa-solid fa-handshake" style="color: var(--accent); margin-right: 6px;"></i> Pledges &amp; Collections</span>
+              <span><i class="fa-solid fa-handshake" style="color: var(--accent-ink); margin-right: 6px;"></i> Pledges &amp; Collections</span>
             </label>
 
             <label for="permReports" style="display: flex; align-items: center; gap: 10px; font-size: 13.5px; cursor: pointer; font-weight: 700;">
             <input type="checkbox" id="permReports" aria-label="Historical Attendance Reports Privilege" style="width: 18px; height: 18px; accent-color: var(--emerald);" />
-              <span><i class="fa-solid fa-clipboard-user" style="color: var(--accent); margin-right: 6px;"></i> Historical Attendance Check-Ins Report</span>
+              <span><i class="fa-solid fa-clipboard-user" style="color: var(--accent-ink); margin-right: 6px;"></i> Historical Attendance Check-Ins Report</span>
             </label>
 
             <label for="permFinReports" style="display: flex; align-items: center; gap: 10px; font-size: 13.5px; cursor: pointer; font-weight: 700;">
@@ -4473,32 +4473,32 @@
           <div style="display: flex; flex-direction: column; gap: 10px;">
             <label for="editPermAttendance" style="display: flex; align-items: center; gap: 10px; font-size: 13.5px; cursor: pointer; font-weight: 700;">
             <input type="checkbox" id="editPermAttendance" aria-label="Edit Attendance Check-In Privilege" style="width: 18px; height: 18px; accent-color: var(--emerald);" />
-              <span><i class="fa-solid fa-clipboard-user" style="color: var(--accent); margin-right: 6px;"></i> Attendance &amp; Demographics</span>
+              <span><i class="fa-solid fa-clipboard-user" style="color: var(--accent-ink); margin-right: 6px;"></i> Attendance &amp; Demographics</span>
             </label>
 
             <label for="editPermMembers" style="display: flex; align-items: center; gap: 10px; font-size: 13.5px; cursor: pointer; font-weight: 700;">
             <input type="checkbox" id="editPermMembers" aria-label="Edit Member Directory Privilege" style="width: 18px; height: 18px; accent-color: var(--emerald);" />
-              <span><i class="fa-solid fa-address-book" style="color: var(--accent); margin-right: 6px;"></i> Member Directory</span>
+              <span><i class="fa-solid fa-address-book" style="color: var(--accent-ink); margin-right: 6px;"></i> Member Directory</span>
             </label>
 
             <label for="editPermPrograms" style="display: flex; align-items: center; gap: 10px; font-size: 13.5px; cursor: pointer; font-weight: 700;">
             <input type="checkbox" id="editPermPrograms" aria-label="Edit Programs Management Privilege" style="width: 18px; height: 18px; accent-color: var(--emerald);" />
-              <span><i class="fa-solid fa-calendar-days" style="color: var(--accent); margin-right: 6px;"></i> Services &amp; Programs Setup</span>
+              <span><i class="fa-solid fa-calendar-days" style="color: var(--accent-ink); margin-right: 6px;"></i> Services &amp; Programs Setup</span>
             </label>
 
             <label for="editPermFinance" style="display: flex; align-items: center; gap: 10px; font-size: 13.5px; cursor: pointer; font-weight: 700;">
             <input type="checkbox" id="editPermFinance" aria-label="Edit Finance Privilege" style="width: 18px; height: 18px; accent-color: var(--emerald);" />
-              <span><i class="fa-solid fa-coins" style="color: var(--accent); margin-right: 6px;"></i> Service Financials (Record Tithes/Offerings)</span>
+              <span><i class="fa-solid fa-coins" style="color: var(--accent-ink); margin-right: 6px;"></i> Service Financials (Record Tithes/Offerings)</span>
             </label>
 
             <label for="editPermPartnership" style="display: flex; align-items: center; gap: 10px; font-size: 13.5px; cursor: pointer; font-weight: 700;">
             <input type="checkbox" id="editPermPartnership" aria-label="Edit Partnership Privilege" style="width: 18px; height: 18px; accent-color: var(--emerald);" />
-              <span><i class="fa-solid fa-handshake" style="color: var(--accent); margin-right: 6px;"></i> Pledges &amp; Collections</span>
+              <span><i class="fa-solid fa-handshake" style="color: var(--accent-ink); margin-right: 6px;"></i> Pledges &amp; Collections</span>
             </label>
 
             <label for="editPermReports" style="display: flex; align-items: center; gap: 10px; font-size: 13.5px; cursor: pointer; font-weight: 700;">
             <input type="checkbox" id="editPermReports" aria-label="Edit Historical Reports Privilege" style="width: 18px; height: 18px; accent-color: var(--emerald);" />
-              <span><i class="fa-solid fa-clipboard-user" style="color: var(--accent); margin-right: 6px;"></i> Historical Attendance Check-Ins Report</span>
+              <span><i class="fa-solid fa-clipboard-user" style="color: var(--accent-ink); margin-right: 6px;"></i> Historical Attendance Check-Ins Report</span>
             </label>
 
             <label for="editPermFinReports" style="display: flex; align-items: center; gap: 10px; font-size: 13.5px; cursor: pointer; font-weight: 700;">
@@ -4541,7 +4541,7 @@
           <input required type="text" id="newColName" class="form-ctrl" placeholder="e.g. Men Collection, Building Project, Youth Wing" />
         </div>
 
-        <div class="grid-3" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div class="stack-mobile grid-3" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
           <div class="form-group">
             <label for="newColCategory" class="form-label">Category / Ministry *</label>
             <input required type="text" id="newColCategory" class="form-ctrl" placeholder="e.g. Men's Ministry, Special Projects" value="Ministry Department" />
@@ -4608,7 +4608,7 @@
             <input required type="tel" id="adminRegPartnerPhone" class="form-ctrl" placeholder="e.g. +233 24 123 4567" />
           </div>
 
-          <div class="grid-3" style="display: grid; grid-template-columns: 2fr 1fr; gap: 10px;">
+          <div class="stack-mobile grid-3" style="display: grid; grid-template-columns: 2fr 1fr; gap: 10px;">
             <div class="form-group">
               <label for="adminRegPartnerPledge" class="form-label">Monthly Pledge / Dues (GHS) *</label>
               <input required type="number" step="0.01" min="1" id="adminRegPartnerPledge" class="form-ctrl" placeholder="e.g. 250.00" />
@@ -4663,7 +4663,7 @@
             </select>
           </div>
 
-          <div class="grid-3" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div class="stack-mobile grid-3" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
             <div class="form-group">
               <label for="adminPayTargetMonth" class="form-label">Payment For Month *</label>
               <input required type="month" id="adminPayTargetMonth" class="form-ctrl" />
@@ -4675,7 +4675,7 @@
             </div>
           </div>
 
-          <div class="grid-3" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div class="stack-mobile grid-3" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
             <div class="form-group">
               <label for="adminPayMethod" class="form-label">Payment Method *</label>
               <select required id="adminPayMethod" class="form-ctrl">
@@ -4775,7 +4775,7 @@
           <div class="metric-label" style="font-size: 11px;">Guests</div>
         </div>
         <div class="metric-box" style="padding: 10px;">
-          <div class="metric-num" id="compAttModalMale" style="font-size: 20px; color: var(--accent);">0</div>
+          <div class="metric-num" id="compAttModalMale" style="font-size: 20px; color: var(--accent-ink);">0</div>
           <div class="metric-label" style="font-size: 11px;">Men</div>
         </div>
         <div class="metric-box" style="padding: 10px;">
@@ -4892,7 +4892,7 @@
             <div style="font-size: 15px; font-weight: 800; color: var(--ink);" id="queueRecipientName">Recipient Name</div>
             <div style="display: flex; gap: 8px; align-items: center; margin-top: 2px;">
               <span style="font-size: 12.5px; color: #128C7E; font-weight: 700;" id="queueRecipientPhone">+233 XX XXX XXXX</span>
-              <span class="badge badge-emerald" id="queueRecipientCategory" style="font-size: 10.5px;">Attendee</span>
+              <span class="badge badge-emerald" id="queueRecipientCategory" style="font-size: 11px;">Attendee</span>
             </div>
           </div>
         </div>

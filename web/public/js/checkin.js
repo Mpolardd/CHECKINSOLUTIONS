@@ -452,7 +452,8 @@
       document.getElementById('confirmServiceName').innerText = currentServiceName;
       document.getElementById('confirmPhone').innerText = member.phone || 'Not provided';
       document.getElementById('confirmGender').innerText = member.gender || 'Not specified';
-      document.getElementById('confirmAddress').innerText = member.address || 'Not specified';
+      document.getElementById('confirmAddress').innerText = member.address || '';
+      document.getElementById('confirmAddressRow').style.display = member.address ? '' : 'none';
       document.getElementById('confirmTime').innerText = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ` (${currentDay})`;
 
       const initials = `${(member.firstName || 'M')[0] || ''}${(member.lastName || '')[0] || ''}`.toUpperCase();

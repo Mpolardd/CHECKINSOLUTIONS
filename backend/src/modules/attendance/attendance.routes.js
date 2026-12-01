@@ -4,6 +4,7 @@ const jwt = require('jsonwebtoken');
 const { z } = require('zod');
 const { requireAuth, requireRoles, requirePermission } = require('../../middleware/auth');
 const { normalizePhone } = require('../../utils/phone');
+const { isCronAuthorized } = require('../../utils/cronAuth');
 const analyticsService = require('./attendanceAnalytics.service');
 const realtimeService = require('../realtime/realtime.service');
 
@@ -287,9 +288,42 @@ router.get('/search', async (req, res, next) => {
       },
       take: 20
     });
-    res.json(rows);
+
+    // Staff (valid access token) get full records; the public kiosk gets only
+    // what a member needs to recognise themselves. Check-in matches on id.
+    if (isStaffRequest(req)) return res.json(rows);
+    res.json(rows.map(m => ({
+      id: m.id,
+      firstName: m.firstName,
+      lastName: m.lastName,
+      phone: maskPhone(m.phone),
+      gender: m.gender,
+      category: m.category,
+      role: m.role,
+      photoUrl: m.photoUrl,
+      householdId: m.householdId
+    })));
   } catch (e) { next(e); }
 });
+
+function isStaffRequest(req) {
+  const header = req.headers.authorization || '';
+  const secret = process.env.JWT_ACCESS_SECRET;
+  if (!header.startsWith('Bearer ') || !secret) return false;
+  try {
+    jwt.verify(header.slice(7), secret);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function maskPhone(phone) {
+  if (!phone) return null;
+  const digits = String(phone).replace(/\D/g, '');
+  if (digits.length < 4) return '•••';
+  return `••• ••• ${digits.slice(-4)}`;
+}
 
 router.post('/checkin', async (req, res, next) => {
   try {
@@ -354,6 +388,7 @@ router.post('/checkin', async (req, res, next) => {
       });
     } catch (rErr) {}
 
+    invalidateAttendanceCache();
     res.status(200).json({
       success: true,
       attendance: result.attendance,
@@ -403,6 +438,7 @@ router.post('/family-checkin', async (req, res, next) => {
       });
     } catch (rErr) {}
 
+    invalidateAttendanceCache();
     res.status(201).json({ success: true, checkedInCount: result.length, members: result });
   } catch (e) { next(e); }
 });
@@ -457,7 +493,7 @@ router.get('/live-count/:serviceId', async (req, res, next) => {
     const authHeader = req.headers.authorization || '';
     if (authHeader.startsWith('Bearer ')) {
       try {
-        const decoded = jwt.verify(authHeader.slice(7), process.env.JWT_ACCESS_SECRET || 'church_mgmt_secret_dev_fallback_only');
+        const decoded = jwt.verify(authHeader.slice(7), process.env.JWT_ACCESS_SECRET);
         if (decoded.role === 'SUPER_ADMIN' || decoded.role === 'ADMIN') {
           isAdmin = true;
         }
@@ -637,7 +673,7 @@ router.get('/by-service-name', async (req, res, next) => {
     const authHeader = req.headers.authorization || '';
     if (authHeader.startsWith('Bearer ')) {
       try {
-        const decoded = jwt.verify(authHeader.slice(7), process.env.JWT_ACCESS_SECRET || 'church_mgmt_secret_dev_fallback_only');
+        const decoded = jwt.verify(authHeader.slice(7), process.env.JWT_ACCESS_SECRET);
         if (decoded.role === 'SUPER_ADMIN' || decoded.role === 'ADMIN') {
           isAdmin = true;
         }
@@ -887,9 +923,23 @@ router.post('/active-kiosk', requireAuth, requirePermission('programs'), async (
   } catch (e) { next(e); }
 });
 
+let servicesCache = { data: null, timestamp: 0, ttlMs: 30000 };
+let visitorsCache = { data: null, timestamp: 0, ttlMs: 30000 };
+
+function invalidateAttendanceCache() {
+  servicesCache.data = null;
+  servicesCache.timestamp = 0;
+  visitorsCache.data = null;
+  visitorsCache.timestamp = 0;
+}
+
 router.get('/services', async (req, res, next) => {
   try {
     const { serviceTypeId, date } = req.query;
+
+    if (!serviceTypeId && !date && servicesCache.data && (Date.now() - servicesCache.timestamp < servicesCache.ttlMs)) {
+      return res.json(servicesCache.data);
+    }
 
     const where = { active: true };
     if (serviceTypeId) where.serviceTypeId = serviceTypeId;
@@ -932,6 +982,11 @@ router.get('/services', async (req, res, next) => {
         dateLabel: dateLabel || 'Session'
       };
     });
+
+    if (!serviceTypeId && !date) {
+      servicesCache.data = enrichedServices;
+      servicesCache.timestamp = Date.now();
+    }
 
     res.json(enrichedServices);
   } catch (e) { next(e); }
@@ -1311,6 +1366,10 @@ router.get('/visitors', requireAuth, async (req, res, next) => {
   try {
     const { startDate, endDate, limit } = req.query;
 
+    if (!startDate && !endDate && !limit && visitorsCache.data && (Date.now() - visitorsCache.timestamp < visitorsCache.ttlMs)) {
+      return res.json(visitorsCache.data);
+    }
+
     const visitorMembers = await prisma.member.findMany({
       where: {
         active: true,
@@ -1407,12 +1466,19 @@ router.get('/visitors', requireAuth, async (req, res, next) => {
       }).length
     };
 
-    res.json({
+    const payload = {
       success: true,
       summary,
       visitors: visitorMembers,
       attendances
-    });
+    };
+
+    if (!startDate && !endDate && !limit) {
+      visitorsCache.data = payload;
+      visitorsCache.timestamp = Date.now();
+    }
+
+    res.json(payload);
   } catch (e) {
     next(e);
   }
@@ -1529,20 +1595,7 @@ router.post('/analytics/report/generate', requireAuth, async (req, res, next) =>
 // Serverless Cron Endpoint for Automated End-of-Month Archiving
 router.all('/analytics/cron-monthly', async (req, res, next) => {
   try {
-    const authHeader = req.headers.authorization || '';
-    const cronSecretHeader = req.headers['x-cron-secret'] || '';
-    const configuredSecret = process.env.CRON_SECRET || 'solutions_cron_secure_key_2026';
-
-    let authorized = false;
-    if (cronSecretHeader === configuredSecret || authHeader === `Bearer ${configuredSecret}`) {
-      authorized = true;
-    }
-    if (!authorized && authHeader.startsWith('Bearer ')) {
-      try {
-        const decoded = jwt.verify(authHeader.slice(7), process.env.JWT_ACCESS_SECRET || 'church_mgmt_secret_dev_fallback_only');
-        if (decoded.role === 'SUPER_ADMIN' || decoded.role === 'ADMIN') authorized = true;
-      } catch (e) {}
-    }
+    const authorized = isCronAuthorized(req);
 
     if (!authorized) {
       return res.status(401).json({ error: 'Unauthorized CRON execution' });

@@ -1,7 +1,7 @@
-require('dotenv').config();
+require('dotenv').config({ path: require('path').resolve(__dirname, '../.env') });
 const fs = require('fs');
 const path = require('path');
-const prisma = require('./src/config/prisma');
+const prisma = require('../src/config/prisma');
 
 function parseCSVLine(line) {
   const result = [];
@@ -70,7 +70,7 @@ function cleanAddress(loc) {
 }
 
 async function runImport() {
-  const csvPath = path.join(__dirname, '../SFMI_Attendance_Report_Sunday__Family___Friends_Service (1).csv');
+  const csvPath = process.argv[2] ? path.resolve(process.argv[2]) : (() => { console.error('Usage: node scripts/import_csv_report_members.js <path-to-attendance-report.csv>'); process.exit(1); })();
   console.log('Reading CSV from:', csvPath);
 
   if (!fs.existsSync(csvPath)) {
